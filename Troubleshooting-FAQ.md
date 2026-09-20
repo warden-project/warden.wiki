@@ -84,16 +84,18 @@ didn't succeed — usually a Tang reachability problem, not device
 corruption. Check the Tang server status on the dashboard (menu 7) and
 the session log before rebooting anything relying on this binding.
 
-## Why doesn't CI run the test suite, only shellcheck?
+## Is there a CI pipeline?
 
-The available CI runner is a shared, non-ephemeral host, not a
-disposable/containerized one. Running the bats suite there would mean
-every push installs `tang`/`clevis`/`clevis-luks` and runs real
-`cryptsetup`/`losetup` directly against that shared machine, which is
-a different risk profile than the disposable-sandbox testing this
-project is built around. CI is scoped to `shellcheck` only for that
-reason; run `bats tests/bats/` as root locally, or on a dedicated
-disposable test VM, to exercise the root-gated tests for real.
+No, by design. `shellcheck` and the full `bats tests/bats/` run are
+both run locally before every push, as a hard discipline rather than
+an automated gate. An earlier CI setup ran `shellcheck` only, on a
+shared, non-ephemeral runner — never the full bats suite, since that
+installs `tang`/`clevis`/`clevis-luks` and runs real
+`cryptsetup`/`losetup`, a different risk profile than the
+disposable-sandbox/VM testing this project is otherwise built around.
+That was removed rather than kept partial; run `bats tests/bats/` as
+root locally, or on a dedicated disposable test VM, to exercise the
+root-gated tests for real.
 
 ## Can menu 8 accidentally remove my recovery passphrase or a keyfile slot?
 
