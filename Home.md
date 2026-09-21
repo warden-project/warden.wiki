@@ -16,7 +16,7 @@ project.
 
 ## Status
 
-All thirteen menu items are implemented and real-hardware validated —
+All fourteen menu items are implemented and real-hardware validated —
 not just unit-tested against loop devices:
 
 - **Install & configure** — Tang, Clevis, TPM2 support, ZFS, and
@@ -35,6 +35,9 @@ not just unit-tested against loop devices:
 - **Ongoing lifecycle** — a status dashboard, add/remove/rotate a
   binding, LUKS header backup, Tang server key rotation, uninstall, and
   a structurally separate Danger Zone for cryptographic erase.
+- **Health check** — one pass/fail pass across everything above,
+  interactively (menu 14) or non-interactively (`warden check`,
+  cron-friendly: exits non-zero if anything needs attention).
 
 Menus 4, 5, and 11 route through the same destructive-confirmation
 guard (lsblk display, root/boot/efi refusal with a typed override, then
