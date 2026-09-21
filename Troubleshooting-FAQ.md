@@ -73,8 +73,10 @@ Learned]] for the near-miss this specifically guards against.
 Two possible reasons: it's already in `/etc/crypttab` (check the status
 dashboard, menu 7), or it's been excluded because it is or backs this
 system's root filesystem, `/boot`, or `/boot/efi`. The second case is
-deliberate — root-drive unlock is a separate, not-yet-built feature by
-design, not an oversight.
+deliberate, not an oversight: root's own device is handled by a
+structurally separate menu (13, Root-drive unlock), never reachable
+from the general enrolment wizard, on purpose — see that menu's own
+usage doc.
 
 ## The bind succeeded but the test-unlock failed — is the device broken?
 
