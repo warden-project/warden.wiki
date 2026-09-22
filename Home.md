@@ -36,21 +36,21 @@ not just unit-tested against loop devices:
   binding, LUKS header backup, Tang server key rotation, uninstall, and
   a structurally separate Danger Zone for cryptographic erase.
 - **Health check** — one pass/fail pass across everything above,
-  interactively (menu 14) or non-interactively (`warden check`,
+  interactively (menu 9) or non-interactively (`warden check`,
   cron-friendly: exits non-zero if anything needs attention).
 
-Menus 4, 5, and 11 route through the same destructive-confirmation
+Menus 4, 5, and 14 route through the same destructive-confirmation
 guard (lsblk display, root/boot/efi refusal with a typed override, then
 a typed `<ACTION> <fragment>` confirmation bound to the exact device on
-screen) — 11 additionally wraps the whole flow in the Danger Zone's
+screen) — 14 additionally wraps the whole flow in the Danger Zone's
 distinct visual banner, and is the single most irreversible action in
-the tool. Menu 8's rotate action uses the same bind-verify-then-unbind
+the tool. Menu 10's rotate action uses the same bind-verify-then-unbind
 sequencing so a binding is never replaced with an unproven one; menu
-12's device-unbind action shares that same hard non-Clevis-slot gate,
-so neither can touch a bare passphrase or keyfile slot. Menu 12 shares
-no code path with menu 11 at all — checked directly, not just assumed
-— so uninstalling can never reach the erase flow. Menu 13 (root-drive
-unlock) is structurally separate again, for the same reason: menu 8's
+13's device-unbind action shares that same hard non-Clevis-slot gate,
+so neither can touch a bare passphrase or keyfile slot. Menu 13 shares
+no code path with menu 14 at all — checked directly, not just assumed
+— so uninstalling can never reach the erase flow. Menu 6 (root-drive
+unlock) is structurally separate again, for the same reason: menu 10's
 device list deliberately excludes root, so root can never be reached
 from the general enrolment/binding menus by accident.
 

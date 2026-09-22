@@ -63,7 +63,7 @@ interactive LUKS passphrase prompt with automatic unlock completely
 gone, confirmed at the console. Combined with everything validated
 earlier in this same session (same-host-Tang refusal, Rotate, Status's
 drift check, Snapshot, and Add/Remove generally), every one of the
-seven menu 13 actions is now real-hardware proven, not just
+seven menu 6 actions is now real-hardware proven, not just
 unit-tested.
 
 ## Warden's TPM2 bindings were never actually PCR-sealed -- a design worry that didn't apply
@@ -106,7 +106,7 @@ The last open technical question in the root-unlock design (see
 Future Work) was whether `clevis-initramfs`'s automatic DHCP bring-up
 actually works inside the initramfs, before the real OS's network
 stack starts, without an explicit `ip=` GRUB kernel parameter. Settled
-conclusively: used menu 13's Add to bind a Tang pin against the first
+conclusively: used menu 6's Add to bind a Tang pin against the first
 VM's Tang server (a genuine cross-host address, `192.168.86.41:7591`),
 then used Remove to delete the existing TPM2 binding entirely -- so
 nothing could fall back and mask the result -- leaving Tang as the
@@ -136,7 +136,7 @@ confusion.
 
 ## Escape on a purely informational dialog crashed the entire tool
 
-Found live while exercising menu 13's new actions interactively for
+Found live while exercising menu 6's new actions interactively for
 the first time: sent `13` then `Enter` via tmux to jump to the new
 Root-drive unlock menu, but whiptail's menu widget resolved the
 keystrokes as two separate accelerator lookups (`1` then `3`), landing
@@ -151,7 +151,7 @@ Escape instead -- and `bin/warden` runs under `set -euo pipefail`, so
 that unguarded nonzero exit killed the entire running script the
 instant Escape was pressed on what was meant to be a harmless,
 read-only screen. This was a latent bug present since day one of the
-project, not something introduced by menu 13 -- it just happened to
+project, not something introduced by menu 6 -- it just happened to
 be what an ordinary navigation mistake surfaced first. Fixed by adding
 `|| true` to all three; `warden_yesno` was deliberately left alone,
 since its exit status is the actual yes/no signal callers depend on.
@@ -227,10 +227,10 @@ time the real OS started -- meaning the initramfs-stage Clevis unlock
 had already succeeded, with nobody touching a console. First real
 proof this design's riskiest claim actually holds.
 
-## The same "device already open" bug hid in a second place: menu 8's rotate
+## The same "device already open" bug hid in a second place: menu 10's rotate
 
-Found by auditing menu 8 (add/remove/rotate a binding) right after
-finishing the ZFS feature, rather than by testing menu 8 directly
+Found by auditing menu 10 (add/remove/rotate a binding) right after
+finishing the ZFS feature, rather than by testing menu 10 directly
 first — a reminder to re-check every caller of a shared helper once
 one caller's assumption turns out to be wrong. `binding_action_rotate`
 called the generic `test_unlock_and_cleanup` unconditionally, exactly
@@ -243,7 +243,7 @@ the new binding was actually bad, but because the verification step
 itself couldn't run.
 
 Confirmed via a real rotation on the test VM: created a ZFS device
-with a known passphrase, rotated its binding through menu 8's real
+with a known passphrase, rotated its binding through menu 10's real
 TUI, and it correctly reported "New binding verified successfully"
 this time (it would have failed before the fix), with the pool still
 imported and mounted throughout.
@@ -286,7 +286,7 @@ marker file's content intact. No manual steps at any point.
 
 ## unit_state doesn't work for template-instantiated systemd units
 
-Found by actually opening the status dashboard (menu 7) after
+Found by actually opening the status dashboard (menu 8) after
 enrolling a real ZFS device, not by running bats: the new ZFS status
 line reported `state: not present` for a `warden-zfs-import@tank1`
 unit that was very clearly enabled, with an imported, mounted pool
@@ -425,7 +425,7 @@ safe, no-downside idempotent operation regardless of whether a given
 device needs it. `complete_enrolment` now runs it unconditionally for
 every enrolment (not gated on mountpoint being "none" — the fix
 shouldn't depend on correctly predicting every case that needs it),
-and menu 6 (late-boot unlocker) re-asserts it too, to cover anything
+and menu 7 (late-boot unlocker) re-asserts it too, to cover anything
 enrolled before this fix existed.
 
 ## The EFI partition near-miss
@@ -574,7 +574,7 @@ for a whole-disk target.
 
 ## Danger Zone erase left a boot-hang hazard with no way to clean it up
 
-Found while interactively driving menu 11 against the real test VM:
+Found while interactively driving menu 14 against the real test VM:
 after erasing a device's LUKS header (all keyslots destroyed), its
 `/etc/crypttab` entry was still sitting there — and that entry has no
 `nofail` option (see `build_crypttab_line` in
@@ -583,14 +583,14 @@ the next boot with no possible correct answer, risking an indefinite
 boot hang.
 
 Worse, there was no menu action anywhere to actually remove a
-crypttab/fstab entry. Menu 12's "unbind" action only removes Clevis
+crypttab/fstab entry. Menu 13's "unbind" action only removes Clevis
 bindings and reverts to manual passphrase unlock — which assumes a
 working passphrase keyslot still exists, which an erased device no
 longer has.
 
 Fixed by adding a `remove_lines_matching` helper (`lib/core/backup.sh`,
 mirroring `append_line_if_missing`'s backup-first idempotency for the
-inverse case) and a new menu 12 action, "Remove crypttab/fstab entries
+inverse case) and a new menu 13 action, "Remove crypttab/fstab entries
 for a device," that uses it. The Danger Zone's own completion message
 now also checks whether the erased device still has a crypttab entry
 and, if so, says so explicitly and points to the new action — pure

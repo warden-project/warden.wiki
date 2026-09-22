@@ -71,7 +71,7 @@ Learned]] for the near-miss this specifically guards against.
 ## My device didn't show up in the LUKS enrolment wizard's list
 
 Two possible reasons: it's already in `/etc/crypttab` (check the status
-dashboard, menu 7), or it's been excluded because it is or backs this
+dashboard, menu 8), or it's been excluded because it is or backs this
 system's root filesystem, `/boot`, or `/boot/efi`. The second case is
 deliberate, not an oversight: root's own device is handled by a
 structurally separate menu (13, Root-drive unlock), never reachable
@@ -83,7 +83,7 @@ usage doc.
 No. The Clevis binding was added to the LUKS header, but the wizard's
 own test-unlock (into a throwaway mapper name, cleaned up immediately)
 didn't succeed — usually a Tang reachability problem, not device
-corruption. Check the Tang server status on the dashboard (menu 7) and
+corruption. Check the Tang server status on the dashboard (menu 8) and
 the session log before rebooting anything relying on this binding.
 
 ## Is there a CI pipeline?
@@ -99,7 +99,7 @@ That was removed rather than kept partial; run `bats tests/bats/` as
 root locally, or on a dedicated disposable test VM, to exercise the
 root-gated tests for real.
 
-## Can menu 8 accidentally remove my recovery passphrase or a keyfile slot?
+## Can menu 10 accidentally remove my recovery passphrase or a keyfile slot?
 
 No — by construction, not just by convention. The Remove and Rotate
 actions only ever operate on slots that `clevis luks list` reports,
@@ -111,7 +111,7 @@ ever running `clevis luks unbind`, and refuses outright if that slot
 isn't Clevis-managed. Both checks would have to fail at once for a
 non-Clevis slot to be touched.
 
-## Menu 8's "rotate" option didn't remove the old binding
+## Menu 10's "rotate" option didn't remove the old binding
 
 That's by design if the new binding's test-unlock failed. Rotation
 only offers to remove the old slot(s) once the new one has proven it
@@ -120,7 +120,7 @@ completely alone so the device isn't left worse off than before you
 started. Check Tang reachability and the session log, fix the
 underlying issue, and try again.
 
-## Menu 10 says it can't find the Tang key rotation helper
+## Menu 12 says it can't find the Tang key rotation helper
 
 Warden looks for upstream Tang's bundled `tangd-rotate-keys` script at
 a couple of conventional paths (`/usr/libexec/`, `/usr/lib/tangd/`)
@@ -134,7 +134,7 @@ reimplementing the same manual procedure from `man tang`'s KEY
 ROTATION section directly (see [[Lessons Learned]]), rather than
 refusing outright.
 
-## Menu 10 rotated keys in the wrong directory
+## Menu 12 rotated keys in the wrong directory
 
 Confirmed on real hardware: Ubuntu's `tangd@.service` actually uses
 `/var/lib/tang` as its key database directory, not `/var/db/tang` —
@@ -166,7 +166,7 @@ path from one into the other.
 ## Uninstall's "unbind Clevis from a device" removed nothing — is that a bug?
 
 Check the session log. If every slot on that device turned out to have
-no Clevis token attached, the same hard gate menu 8 uses (cross-checked
+no Clevis token attached, the same hard gate menu 10 uses (cross-checked
 against `cryptsetup luksDump`, independent of `clevis luks list`)
 would have refused each one rather than silently succeeding — this
 should be unreachable in practice, since the device only appeared in
